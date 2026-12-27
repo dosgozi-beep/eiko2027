@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>栄光期間 2027 運営ページ</title>
+<meta M日間の栄光期間の記録サイト。B読・賛美・明け方を1画面で入力すると自動で保存され、合計とランキングが見える。自由枠に捧げたい条件を書くと自分の羊の着せ替えが増え、羊のレースも遊べる。空色と草原のポップでかわいい画面。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* 空色・草原・ひつじ雲。アクセントはコーラル、数字は濃いむらさき */
+:root{color-scheme:light;--sky:#8fdcff;--grass:#83cf5c;--deep:#3f8f3a;--ink:#46304f;--sub:#75617d;--card:#fffdf7;--coral:#e8492f;--sun:#ffd23f;--line:#e9e0d4}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--grass);color:var(--ink);font:500 16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.pop{font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;font-weight:400;line-height:1.25;margin:0}h2{font-size:24px}h3{font-size:18px}p{margin:0}
+.wrap{max-width:1040px;margin:auto;padding:18px 16px;display:grid;gap:16px}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 5px 0 #5aa53b}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid #2d6cdf;outline-offset:2px}
+.btn{background:var(--coral);color:#fff;font-weight:800;border-radius:999px;padding:10px 24px;box-shadow:0 4px 0 #a82e1a}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a82e1a}.btn:disabled{opacity:.5}
+.soft{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 16px;font-weight:800}.soft[aria-pressed=true]{background:var(--sun)}
+.sub{color:var(--sub);font-size:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}svg,img{display:block;max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+body{padding-bottom:30px}.bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;max-width:1080px;margin:auto;padding:14px 16px}.bar div{display:flex;gap:6px;flex-wrap:wrap}
+#slide{max-width:1048px;margin:0 auto;background:var(--card);border-radius:28px;padding:clamp(18px,3vw,40px);box-shadow:0 5px 0 #5aa53b}#slide h2{font-size:clamp(26px,4vw,46px);margin-bottom:16px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}@media(min-width:760px){ol.two{grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:36px}}
+li{display:grid;grid-template-columns:48px 76px 1fr auto;gap:14px;align-items:center}li svg{width:76px;height:76px;border-radius:50%}.no{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px}li[data-r="1"] .no{background:var(--sun);border:3px solid var(--ink)}.nm{font-size:clamp(19px,2.6vw,30px);font-weight:800;overflow-wrap:anywhere}.v{font-size:clamp(24px,3.4vw,40px)}.v small{font-size:.45em}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:2px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}.e li{grid-template-columns:minmax(5em,9em) 1fr;border-bottom:2px solid var(--line);padding:8px 0}
+#gate{max-width:400px;margin:12vh auto;display:grid;gap:12px}#gate input{width:100%;height:50px;border:3px solid var(--ink);border-radius:14px;padding:0 12px;background:#fff}
+</style></head><body>
+<form class="card" id="gate"><h2>運営ページ</h2><label>運営だけの合言葉<input id="code" type="password" autocomplete="off" required></label><p id="err" role="alert" style="color:#b32a14;font-weight:800"></p><button class="btn">ひらく</button></form>
+<div id="main" hidden><div class="bar"><div id="kinds"></div><div><button class="soft" id="ten" aria-pressed="false">10位まで</button><button class="soft" id="re">最新にする</button><button class="soft" id="copy">表をコピー</button></div></div><p class="sub" id="msg" role="status" style="text-align:center;color:var(--ink);min-height:1.6em"></p><main id="slide"></main></div>
+<script src="art.js"></script><script src="api.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), ok = v => Object.hasOwn(T, v ?? '') ? v : '';
+  const U = CONFIG.units, K = [['b', 'B読'], ['p', '賛美'], ['d', '明け方'], ['e', '自由枠'], ['all', '全員']]; let k = 'b', ten = false, D = null, code = '';
+  const face = m => sheep({ lv: levelOf(expOf(m)), hat: ok(m.look?.hat), item: ok(m.look?.item), bg: ok(m.look?.bg) });
+  const list = () => { const L = D.members.filter(m => +m[k] > 0).sort((a, b) => b[k] - a[k]); return L.map(m => ({ ...m, at: 1 + L.filter(o => +o[k] > +m[k]).length })).filter(m => m.at <= (ten ? 10 : 5)); };
+  const rows = () => k === 'e' ? [['名前', '日', '自由枠'], ...D.eps.map(e => [e.name, e.day, e.text])] : k === 'all' ? [['名前', 'B読', '賛美', '明け方', '記録した日'], ...D.members.slice().sort((a, b) => a.name.localeCompare(b.name, 'ja')).map(m => [m.name, m.b, m.p, m.d, m.days])] : [['順位', '名前', U[k][0]], ...list().map(m => [m.at, m.name, m[k]])];
+  function draw() {
+    $('kinds').innerHTML = K.map(([i, n]) => `<button class="soft" data-k="${i}" aria-pressed="${i === k}">${n}</button>`).join(''); $('ten').hidden = k === 'e' || k === 'all'; $('ten').setAttribute('aria-pressed', ten);
+    const R = rows();
+    $('slide').innerHTML = k === 'e' ? `<h2>みんなが捧げた条件</h2><ol class="e">${R.slice(1).map(r => `<li><b>${esc(r[0])}</b><span>${esc(r[2])}</span></li>`).join('')}</ol>` : k === 'all' ? `<h2>全員の記録（${D.members.length}人）</h2><table><tr>${R[0].map(x => `<th>${x}</th>`).join('')}</tr>${R.slice(1).map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table>`
+      : `<h2>${U[k][0]}ランキング</h2><ol class="${ten ? 'two' : ''}" style="grid-template-rows:repeat(${ten ? Math.ceil(list().length / 2) : 1},auto)">${list().map(m => `<li data-r="${m.at}"><span class="no pop">${m.at}</span>${face(m)}<span class="nm">${esc(m.name)}</span><span class="v pop">${+m[k]}<small> ${U[k][1]}</small></span></li>`).join('') || 'まだ記録がありません。'}</ol>`;
+  }
+  const get = async () => { D = await rpc('kikan_admin', { p_code: code }); draw(); $('msg').textContent = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) + ' 時点'; };
+  $('gate').onsubmit = async e => { e.preventDefault(); $('err').textContent = '確認しています…'; code = $('code').value; try { await get(); $('gate').hidden = true; $('main').hidden = false; } catch (x) { $('err').textContent = x.message; } };
+  $('kinds').onclick = e => { if (e.target.dataset.k) { k = e.target.dataset.k; draw(); } }; $('ten').onclick = () => { ten = !ten; draw(); }; $('re').onclick = () => get().catch(x => $('msg').textContent = x.message);
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(rows().map(r => r.map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t')).join('\n')); $('msg').textContent = 'コピーしました。パワーポイントやスプレッドシートに貼れます。'; } catch { $('msg').textContent = 'コピーできませんでした。'; } };
+}
+</script></body></html>

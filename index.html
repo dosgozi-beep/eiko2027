@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>栄光期間 2027 特設サイト</title>
+<meta M日間の栄光期間の記録サイト。B読・賛美・明け方を1画面で入力すると自動で保存され、合計とランキングが見える。自由枠に捧げたい条件を書くと自分の羊の着せ替えが増え、羊のレースも遊べる。空色と草原のポップでかわいい画面。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+/* 空色・草原・ひつじ雲。アクセントはコーラル、数字は濃いむらさき */
+:root{color-scheme:light;--sky:#8fdcff;--grass:#83cf5c;--deep:#3f8f3a;--ink:#46304f;--sub:#75617d;--card:#fffdf7;--coral:#e8492f;--sun:#ffd23f;--line:#e9e0d4}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--grass);color:var(--ink);font:500 16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,.pop{font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;font-weight:400;line-height:1.25;margin:0}h2{font-size:24px}h3{font-size:18px}p{margin:0}
+.wrap{max-width:1040px;margin:auto;padding:18px 16px;display:grid;gap:16px}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:0 5px 0 #5aa53b}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid #2d6cdf;outline-offset:2px}
+.btn{background:var(--coral);color:#fff;font-weight:800;border-radius:999px;padding:10px 24px;box-shadow:0 4px 0 #a82e1a}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a82e1a}.btn:disabled{opacity:.5}
+.soft{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 16px;font-weight:800}.soft[aria-pressed=true]{background:var(--sun)}
+.sub{color:var(--sub);font-size:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}svg,img{display:block;max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border-radius:999px;background:#f3ece1;padding:4px 15px;font-size:15px;font-weight:800}.chips [aria-pressed=true]{background:var(--ink);color:#fff}
+.meter{height:12px;background:#efe6da;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--coral);border-radius:9px;transition:width .6s}
+#top{height:clamp(168px,24svh,210px);background:#a3d8ee url(assets/hero.webp) center bottom/cover;text-align:center;padding-top:12px;max-width:1008px;margin:auto}#top h1{font-size:clamp(33px,9vw,56px);color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill}
+#banner{display:block;width:calc(100% - 32px);max-width:600px;margin:-14px auto 0;position:relative;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}#banner:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}#banner b{padding:5px 10px 6px;font-size:16px;line-height:1.5}#banner i{font-style:normal;background:var(--coral);border-radius:6px;padding:1px 8px;margin-right:9px;font-size:13px}@media(min-width:820px){#banner{margin-top:-52px;max-width:450px}}@media(max-width:819px) and (max-height:700px){#top{height:136px;padding-top:8px}#top h1{font-size:30px}}
+#rec{padding:8px 16px 14px}.dayrow{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;text-align:center}.dayrow button{font-size:22px;font-weight:800;width:52px;height:48px;border-radius:14px}.dayrow button:disabled{opacity:.2}.dayrow b{font-size:20px}
+.step{display:grid;grid-template-columns:1fr auto;align-items:center;padding:8px 0;border-top:2px dashed var(--line)}.step label b{font-size:19px}
+.pm{display:flex;align-items:center;gap:7px}.pm button{width:54px;height:54px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);font-size:26px;line-height:1}.pm button:active{transform:scale(.92)}.pm button[data-v="-1"]{background:#fff}.pm input{width:72px;height:54px;text-align:center;font-size:28px;font-weight:800;border:0;background:#f3ece1;border-radius:14px;-moz-appearance:textfield}.pm input::-webkit-inner-spin-button{appearance:none}
+#dawn{width:100%;height:58px;border-radius:18px;border:3px solid var(--ink);background:#fff;font-weight:800;font-size:18px;display:flex;justify-content:center;align-items:center;gap:12px;margin-top:2px}#dawn[aria-pressed=true]{background:var(--sun)}#rec :disabled{opacity:.45}
+#saveMsg{min-height:26px;margin-top:8px;text-align:center;font-weight:800;color:var(--sub);font-size:15px}#saveMsg.ok{color:#2c7a28}#saveMsg.ok::before{content:"✓ "}#saveMsg.ng{color:#b32a14}
+textarea{width:100%;height:84px;border:3px solid var(--ink);border-radius:16px;padding:10px 12px;background:#fff;resize:vertical}
+.banner.pic{display:block;padding:0;overflow:hidden;color:var(--ink);text-decoration:none}.banner.pic img{width:100%;height:auto}.banner.pic b{display:block;text-align:center;background:var(--ink);color:#fff;padding:9px}
+@media(min-width:820px){.two{grid-template-columns:1fr 1fr;align-items:start}#top{margin-top:16px;border-radius:24px;height:290px;max-width:760px;padding-top:16px}#top h1{font-size:50px}}
+</style>
+<p id="demoNote" class="sub" style="background:#fff3c4;color:#5d4a12;text-align:center;padding:2px 16px;font-size:13px" hidden>たたき台・数字は見本（入力は自分だけに見えます）</p>
+<p id="netMsg" role="status" style="text-align:center;font-weight:800;background:#fffdf7"></p>
+<main>
+<section id="v-home">
+  <header id="top"><h1>栄光期間 2027</h1></header>
+  <a class="banner pic" id="banner" target="_blank" rel="noopener"></a>
+  <div class="wrap two" style="padding-top:12px">
+    <div class="card" id="rec">
+      <div class="dayrow"><button id="prev" aria-label="前の日">◀</button><div><b id="dayT"></b> <span class="sub" id="daySub"></span></div><button id="next" aria-label="次の日">▶</button></div>
+      <div class="step"><label for="n-b"><b>B読</b> <span class="sub">章</span></label><div class="pm"><button data-k="b" data-v="-1" aria-label="B読を1へらす">−</button><input id="n-b" data-n="b" type="number" inputmode="numeric" min="0" max="300"><button data-k="b" data-v="1" aria-label="B読を1ふやす">＋</button></div></div>
+      <div class="step"><label for="n-p"><b>賛美</b> <span class="sub">曲</span></label><div class="pm"><button data-k="p" data-v="-1" aria-label="賛美を1へらす">−</button><input id="n-p" data-n="p" type="number" inputmode="numeric" min="0" max="300"><button data-k="p" data-v="1" aria-label="賛美を1ふやす">＋</button></div></div>
+      <div class="step" style="display:block"><button id="dawn" aria-pressed="false">明け方 <span id="dawnT"></span></button></div>
+      <p id="saveMsg" role="status"></p>
+    </div>
+    <div style="display:grid;gap:16px">
+      <div class="card" style="display:grid;gap:8px"><h3>自由枠</h3><p class="sub">B読・賛美・明け方のほかに、個人的に捧げたい条件を書いてください。</p><textarea id="epText" maxlength="300" aria-label="捧げたい条件" placeholder="例：毎日走ります！／毎日けん玉を練習します！／メンバーとごはんに行きます！"></textarea>
+        <div class="row" style="justify-content:space-between"><label class="row" style="font-size:15px"><input type="checkbox" id="epPub" checked style="width:22px;height:22px"> みんなに見せる</label><button class="btn" id="addEp">送る</button></div><p class="sub" id="epMsg" role="status"></p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.sum div{padding:12px 4px;border-radius:18px;background:#fff1a8}.sum div:nth-child(2){background:#ffd3de}.sum div:nth-child(3){background:#cfeeff}.sum b{display:block;font-size:clamp(28px,8vw,42px);line-height:1.1}
+.ranks{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+.rk{list-style:none;margin:10px 0;padding:0}.rk li{display:grid;grid-template-columns:36px 48px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:16px}.rk li.me{background:#fff1a8}.rk .no{font-size:20px;text-align:center}.rk li[data-r="1"] .no{background:var(--sun);border:3px solid var(--ink);border-radius:50%;width:36px;height:36px;line-height:28px}.rk svg{width:48px;height:48px;border-radius:50%}.rk .nm{font-weight:800;overflow-wrap:anywhere}.rk .v{font-size:20px}
+</style>
+<section class="wrap" id="v-all" hidden>
+  <div class="chips" id="sub"><button data-p="rank" aria-pressed="true">合計・ランキング</button><button data-p="eps" aria-pressed="false">自由枠</button></div>
+  <div id="p-rank" style="display:grid;gap:16px">
+    <div class="card"><h2>みんなの合計</h2><p class="sub" id="joinCount" style="margin-bottom:10px"></p><div class="sum" id="sumAll"></div><h3 style="margin:16px 0 8px">わたしの合計</h3><div class="sum" id="sumMe"></div></div>
+    <p class="card" style="font-weight:800;text-align:center">だれが何位かは、発表の日までのおたのしみ！</p>
+    <div class="ranks" id="ranks"></div>
+  </div>
+  <div id="p-eps" style="display:grid;gap:14px" hidden><div class="chips" id="epFilter"></div><div class="eps" id="eps"></div><button class="soft" id="epsMore" style="justify-self:center">前の条件を見る</button></div>
+</section>
+<style>
+.eps{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.ep{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start}.ep .ic{background:#eaf7ff;border-radius:16px;width:64px;height:64px;display:grid;place-items:center;overflow:hidden}.ep .ic svg,.ep .ic img{width:54px;height:54px;object-fit:contain}.ep p{overflow-wrap:anywhere}.ep .del{min-height:32px;text-decoration:underline;font-size:13px;padding:0}
+.closet{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}.closet button{background:#eaf7ff;border:3px solid transparent;border-radius:16px;padding:5px;font-size:13px;line-height:1.2;height:92px;display:grid;place-items:center;align-content:center}.closet svg,.closet img{height:52px;border-radius:8px}.closet [aria-pressed=true]{border-color:var(--coral);background:#fff}.closet button:disabled{background:#f3ece1;color:var(--sub)}
+#mySheep svg{width:100%;max-width:340px;border-radius:20px;margin:auto}
+#cv{width:100%;height:340px;display:block;border-radius:20px;border:4px solid var(--ink);touch-action:manipulation;cursor:pointer}
+</style>
+<section class="wrap two" id="v-mine" hidden>
+  <div class="card" style="text-align:center"><div id="mySheep"></div><h2 id="myT" style="margin-top:10px"></h2><p class="sub" id="myS"></p></div>
+  <div class="card"><h2>きせかえ</h2><p class="sub" style="margin:4px 0 10px">自由枠を書くと、内容に合わせてふえていきます。</p><div class="chips" id="slotTabs" style="margin-bottom:10px"></div><div class="closet" id="closet"></div></div>
+  <div class="card" style="display:grid;gap:10px"><h2>羊のレース</h2><canvas id="cv" tabindex="0" aria-label="羊のレース。タップかスペースキーでジャンプ"></canvas><div class="row"><button class="btn" id="go">スタート</button><span id="raceMsg" role="status"></span></div><p class="sub">タップでさくをジャンプ。記録やランキングには関係しません。</p></div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:3px solid var(--ink);display:flex;justify-content:center;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:170px;border-radius:16px;font-size:13px;white-space:nowrap;font-weight:800;padding:4px 0;display:grid;justify-items:center;gap:1px;position:relative}nav svg{width:26px;height:26px}nav [aria-current=page]{background:var(--sun)}#dot{position:absolute;top:3px;left:calc(50% + 10px);width:13px;height:13px;border-radius:50%;background:var(--coral);border:2px solid #fff}
+dialog{border:4px solid var(--ink);border-radius:26px;background:var(--card);color:var(--ink);width:min(92vw,400px);padding:22px;text-align:center}dialog::backdrop{background:#46304fb0}
+#login form{display:grid;gap:12px;text-align:left}#login input{width:100%;height:48px;border:3px solid var(--ink);border-radius:14px;padding:0 12px;background:#fff}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:20px;padding:10px 18px;font-weight:800;display:flex;gap:12px;align-items:center;width:max-content;max-width:92vw;z-index:9}#toast[hidden]{display:none}#toast img,#toast svg{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:12px}
+</style>
+<nav id="nav" aria-label="メニュー"></nav>
+<div id="toast" role="status" hidden></div>
+<dialog id="talent" aria-labelledby="taT" style="padding:0;overflow:hidden"><img src="assets/banner.webp" width="1296" height="432" alt="" style="width:100%;height:auto"><div style="padding:18px 20px 22px;display:grid;gap:10px;justify-items:center"><h2 id="taT">かくし芸大会</h2><p>応募フォームは準備中です。<br>できあがったら、ここから応募できます。</p><button class="btn" id="taX">とじる</button></div></dialog>
+<dialog id="login"><form id="loginF"><h2>栄光期間 2027</h2>
+  <div class="chips" id="lmode"><button type="button" data-n="1" aria-pressed="true">はじめて</button><button type="button" data-n="" aria-pressed="false">つづきから</button></div>
+  <label>教会の合言葉<input id="lcode" autocomplete="off" required></label><label>呼び名（12文字まで）<input id="lname" maxlength="12" autocomplete="nickname" required></label><label>あんしょう番号（数字4けた）<input id="lpin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
+  <p class="sub">呼び名は運営だけに見えます。フルネームは書かず、運営がだれかわかる呼び名にしてください。1/15の発表が終わったら、記録はすべて消します。番号は、別のスマホで「つづきから」入るときに使います。1234のような番号や、ほかで使っている番号は避けてください。</p><p id="lerr" role="alert" style="color:#b32a14;font-weight:800"></p><button class="btn">はじめる</button></form></dialog>
+
+<script src="art.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
