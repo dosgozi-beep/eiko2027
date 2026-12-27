@@ -90,19 +90,20 @@ textarea{width:100%;height:84px;border:3px solid var(--ink);border-radius:16px;p
 nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:3px solid var(--ink);display:flex;justify-content:center;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));z-index:5}
 nav button{flex:1;max-width:170px;border-radius:16px;font-size:13px;white-space:nowrap;font-weight:800;padding:4px 0;display:grid;justify-items:center;gap:1px;position:relative}nav svg{width:26px;height:26px}nav [aria-current=page]{background:var(--sun)}#dot{position:absolute;top:3px;left:calc(50% + 10px);width:13px;height:13px;border-radius:50%;background:var(--coral);border:2px solid #fff}
 dialog{border:4px solid var(--ink);border-radius:26px;background:var(--card);color:var(--ink);width:min(92vw,400px);padding:22px;text-align:center}dialog::backdrop{background:#46304fb0}
-#login form{display:grid;gap:12px;text-align:left}#login input{width:100%;height:48px;border:3px solid var(--ink);border-radius:14px;padding:0 12px;background:#fff}
+#login form,#f3{display:grid;gap:12px;text-align:left}#login label{font-weight:800;font-size:18px}#login input{width:100%;height:48px;border:3px solid var(--ink);border-radius:14px;padding:0 12px;background:#fff}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:20px;padding:10px 18px;font-weight:800;display:flex;gap:12px;align-items:center;width:max-content;max-width:92vw;z-index:9}#toast[hidden]{display:none}#toast img,#toast svg{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:12px}
 </style>
 <nav id="nav" aria-label="メニュー"></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="talent" aria-labelledby="taT" style="padding:0;overflow:hidden"><img src="assets/banner.webp" width="1296" height="432" alt="" style="width:100%;height:auto"><div style="padding:18px 20px 22px;display:grid;gap:10px;justify-items:center"><h2 id="taT">かくし芸大会</h2><p>応募フォームは準備中です。<br>できあがったら、ここから応募できます。</p><button class="btn" id="taX">とじる</button></div></dialog>
-<dialog id="login"><form id="loginF"><h2>栄光期間 2027</h2>
-  <div class="chips" id="lmode"><button type="button" data-n="1" aria-pressed="true">はじめて</button><button type="button" data-n="" aria-pressed="false">つづきから</button></div>
-  <label>教会の合言葉<input id="lcode" autocomplete="off" required></label><label>呼び名（12文字まで）<input id="lname" maxlength="12" autocomplete="nickname" required></label><label>あんしょう番号（数字4けた）<input id="lpin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>
-  <p class="sub">呼び名は運営だけに見えます。フルネームは書かず、運営がだれかわかる呼び名にしてください。1/15の発表が終わったら、記録はすべて消します。番号は、別のスマホで「つづきから」入るときに使います。1234のような番号や、ほかで使っている番号は避けてください。</p><p id="lerr" role="alert" style="color:#b32a14;font-weight:800"></p><button class="btn">はじめる</button></form></dialog>
+<dialog id="login" aria-labelledby="lT"><h2 id="lT" style="margin-bottom:14px">栄光期間 2027</h2>
+  <form id="f1"><label for="lcode">合言葉</label><input id="lcode" autocomplete="off" autocapitalize="off" required><button class="btn">つぎへ</button></form>
+  <form id="f2" hidden><label for="lname">名前 <span class="sub">ニックネームでもOK</span></label><input id="lname" maxlength="12" autocomplete="nickname" required><p class="sub">名前は運営だけに見えます。発表で使うので、運営がだれかわかる名前にしてください。1/15の発表が終わったら、記録はすべて消します。</p><button class="btn">はじめる</button></form>
+  <div id="f3" hidden><p style="font-weight:800" id="f3T"></p><button class="btn" id="mine">自分です。つづきから</button><button class="soft" id="other">ちがう人です。名前を変える</button></div>
+  <p id="lerr" role="alert" style="color:#b32a14;font-weight:800;min-height:1.6em;margin-top:8px"></p></dialog>
 
-<script src="art.js"></script>
-<script src="api.js"></script>
-<script src="app.js"></script>
+<script src="art.js?v=2"></script>
+<script src="api.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

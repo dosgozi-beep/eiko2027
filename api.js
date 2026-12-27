@@ -17,7 +17,7 @@ const store = { get(k, v) { try { return JSON.parse(localStorage.getItem('eiko27
 let trialDay = null;   // お試し中だけ、サーバーが決めた日で動きます
 const today = () => trialDay ? trialDay : DEMO ? DAYS[5] : new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
 
-const ERR = { code: '合言葉がちがいます。', pin: 'あんしょう番号がちがいます。', taken: 'この呼び名は、もう使われています。自分で登録したなら「つづきから」へ。別の人なら、名字をつけるなどして変えてください。', none: 'この呼び名が見つかりません。はじめての人は「はじめて」をえらんでください。', lock: '何回もまちがえたため、10分ほどお休み中です。', name: '呼び名は1〜12文字にしてください。', auth: 'もう一度ログインしてください。', day: 'この日はまだ入力できません。', full: '1日に書ける自由枠は5つまでです。', text: '自由枠は1〜300文字で書いてください。' };
+const ERR = { code: '合言葉がちがいます。', taken: 'この名前は、もう登録されています。', name: '名前は1〜12文字にしてください。', auth: 'もう一度ログインしてください。', day: 'この日はまだ入力できません。', full: '1日に書ける自由枠は5つまでです。', text: '自由枠は1〜300文字で書いてください。' };
 
 async function rpc(fn, args, keepalive = false) {
   let r;
@@ -30,7 +30,8 @@ async function rpc(fn, args, keepalive = false) {
 }
 const live = {
   tok: () => store.get('token', null),
-  async login(code, name, pin, isNew) { const j = await rpc('kikan_login', { p_code: code, p_name: name, p_pin: pin, p_new: isNew }); store.set('token', j.token); },
+async check(code) { await rpc('kikan_enter', { p_code: code, p_name: null, p_mine: false }); },
+  async login(code, name, mine) { const j = await rpc('kikan_enter', { p_code: code, p_name: name, p_mine: mine }); store.set('token', j.token); },
   state() { return rpc('kikan_state', { p_token: this.tok() }); },
   saveLog(day, l) { return rpc('kikan_save_log', { p_token: this.tok(), p_day: day, p_b: l.b, p_p: l.p, p_d: l.d }, true); },
   addEp(e) { return rpc('kikan_add_ep', { p_token: this.tok(), p_day: e.day, p_text: e.text, p_slot: e.slot, p_theme: e.theme, p_public: e.public }); },
