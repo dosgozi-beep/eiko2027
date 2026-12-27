@@ -28,11 +28,12 @@ body{padding-bottom:30px}.bar{display:flex;flex-wrap:wrap;gap:8px;justify-conten
 ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}@media(min-width:760px){ol.two{grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:36px}}
 li{display:grid;grid-template-columns:48px 76px 1fr auto;gap:14px;align-items:center}li svg{width:76px;height:76px;border-radius:50%}.no{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px}li[data-r="1"] .no{background:var(--sun);border:3px solid var(--ink)}.nm{font-size:clamp(19px,2.6vw,30px);font-weight:800;overflow-wrap:anywhere}.v{font-size:clamp(24px,3.4vw,40px)}.v small{font-size:.45em}
 table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:2px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}.e li{grid-template-columns:minmax(5em,9em) 1fr;border-bottom:2px solid var(--line);padding:8px 0}
-#gate{max-width:400px;margin:12vh auto;display:grid;gap:12px}#gate input{width:100%;height:50px;border:3px solid var(--ink);border-radius:14px;padding:0 12px;background:#fff}
+#gate{width:min(400px,calc(100% - 32px));margin:12vh auto;display:grid;gap:12px}#gate input{width:100%;height:50px;border:3px solid var(--ink);border-radius:14px;padding:0 12px;background:#fff}
+.mask{-webkit-text-security:disc}#gate .see{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:800}#gate .see input{width:24px;height:24px;margin:0}
 </style></head><body>
-<form class="card" id="gate"><h2>運営ページ</h2><label>運営だけの合言葉<input id="code" type="password" autocomplete="off" required></label><p id="err" role="alert" style="color:#b32a14;font-weight:800"></p><button class="btn">ひらく</button></form>
+<form class="card" id="gate"><h2>運営ページ</h2><label>運営だけの合言葉<input id="code" type="text" class="mask" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></label><label class="see"><input type="checkbox" id="see"> 入力した文字を見る</label><p id="err" role="alert" style="color:#b32a14;font-weight:800"></p><button class="btn">ひらく</button></form>
 <div id="main" hidden><div class="bar"><div id="kinds"></div><div><button class="soft" id="ten" aria-pressed="false">10位まで</button><button class="soft" id="re">最新にする</button><button class="soft" id="copy">表をコピー</button></div></div><p class="sub" id="msg" role="status" style="text-align:center;color:var(--ink);min-height:1.6em"></p><main id="slide"></main></div>
-<script src="art.js?v=3"></script><script src="api.js?v=3"></script>
+<script src="art.js?v=4"></script><script src="api.js?v=4"></script>
 <script>
 {
   const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), ok = v => Object.hasOwn(T, v ?? '') ? v : '';
@@ -47,7 +48,8 @@ table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:2p
       : `<h2>${U[k][0]}ランキング</h2><ol class="${ten ? 'two' : ''}" style="grid-template-rows:repeat(${ten ? Math.ceil(list().length / 2) : 1},auto)">${list().map(m => `<li data-r="${m.at}"><span class="no pop">${m.at}</span>${face(m)}<span class="nm">${esc(m.name)}</span><span class="v pop">${+m[k]}<small> ${U[k][1]}</small></span></li>`).join('') || 'まだ記録がありません。'}</ol>`;
   }
   const get = async () => { D = await rpc('kikan_admin', { p_code: code }); draw(); $('msg').textContent = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) + ' 時点'; };
-  $('gate').onsubmit = async e => { e.preventDefault(); $('err').textContent = '確認しています…'; code = $('code').value; try { await get(); $('gate').hidden = true; $('main').hidden = false; } catch (x) { $('err').textContent = x.message; } };
+  $('see').onchange = e => $('code').classList.toggle('mask', !e.target.checked);
+  $('gate').onsubmit = async e => { e.preventDefault(); $('err').textContent = '確認しています…'; code = $('code').value; try { await get(); $('gate').hidden = true; $('code').value = ''; $('main').hidden = false; } catch (x) { $('err').textContent = x.message; } };
   $('kinds').onclick = e => { if (e.target.dataset.k) { k = e.target.dataset.k; draw(); } }; $('ten').onclick = () => { ten = !ten; draw(); }; $('re').onclick = () => get().catch(x => $('msg').textContent = x.message);
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText(rows().map(r => r.map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t')).join('\n')); $('msg').textContent = 'コピーしました。パワーポイントやスプレッドシートに貼れます。'; } catch { $('msg').textContent = 'コピーできませんでした。'; } };
 }

@@ -223,6 +223,7 @@ async function load() {
 const step = n => { $('f1').hidden = n !== 1; $('f2').hidden = n !== 2; $('lerr').textContent = ''; $(n === 1 ? 'lcode' : 'lname').focus(); };
 function openLogin() { if (!$('login').open) { $('login').showModal(); step(1); } }
 const half = s => s.normalize('NFKC').replace(/\s+/g, '');   // 全角と半角、空白のちがいで別人にならないように
+$('see').onchange = e => $('lpin').type = e.target.checked ? 'text' : 'password';
 $('login').oncancel = e => e.preventDefault();
 $('f1').onsubmit = e => { e.preventDefault(); run($('lerr'), () => api.check($('lcode').value)).then(ok => ok && step(2)); };
 $('f2').onsubmit = e => { e.preventDefault(); run($('lerr'), async () => { try { await api.login($('lcode').value, half($('lname').value), $('lpin').value); } finally { $('lpin').value = ''; } await load(); $('login').close(); }); };
