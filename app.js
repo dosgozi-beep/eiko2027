@@ -13,7 +13,7 @@ const have = () => new Set(myEps().map(e => e.slot + ':' + e.theme));
 const nowDay = () => { const t = today(); return t < DAYS[0] ? null : t > DAYS.at(-1) ? DAYS.at(-1) : t; };
 async function run(msg, fn) {
   if (busy) return false; busy = true; if (msg) msg.textContent = '送信中…';
-  try { const r = await fn(); if (msg) msg.textContent = ''; return r || true; }
+  try { await fn(); if (msg) msg.textContent = ''; return true; }
   catch (e) { if (e.code === 'auth') openLogin(); if (msg) msg.textContent = e.message; return false; }
   finally { busy = false; }
 }
@@ -219,17 +219,13 @@ async function load() {
   if (!day) pick(nowDay()); else if (!dirty[day] && document.activeElement?.dataset?.n === undefined) { cur = { ...zero, ...(S.logs[day] || {}) }; drawDay(); }
   drawAll();
 }
-// 入り口。合言葉 → 名前 の2画面。名前がもうあるときだけ、本人か聞きます
-const step = n => { ['f1', 'f2', 'f3'].forEach((f, i) => $(f).hidden = i + 1 !== n); $('lerr').textContent = ''; $(n === 1 ? 'lcode' : n === 2 ? 'lname' : 'mine').focus(); };
+// 入り口。合言葉 → 名前と暗証番号 の2画面。一度入れば、同じ端末では次から出ません
+const step = n => { $('f1').hidden = n !== 1; $('f2').hidden = n !== 2; $('lerr').textContent = ''; $(n === 1 ? 'lcode' : 'lname').focus(); };
 function openLogin() { if (!$('login').open) { $('login').showModal(); step(1); } }
+const half = s => s.normalize('NFKC').replace(/\s+/g, '');   // 全角と半角、空白のちがいで別人にならないように
 $('login').oncancel = e => e.preventDefault();
-$('f1').onsubmit = e => { e.preventDefault(); run($('lerr'), async () => { await api.check($('lcode').value); }).then(ok => ok && step(2)); };
-const enter = mine => run($('lerr'), async () => {
-  try { await api.login($('lcode').value, $('lname').value, mine); } catch (e) { if (e.code !== 'taken') throw e; return 'taken'; }
-  await load(); $('login').close();
-});
-$('f2').onsubmit = async e => { e.preventDefault(); if (await enter(false) === 'taken') { $('f3T').textContent = `「${$('lname').value.trim()}」は、もう登録されています。`; step(3); } };
-$('mine').onclick = () => enter(true); $('other').onclick = () => { step(2); $('lname').select(); };
+$('f1').onsubmit = e => { e.preventDefault(); run($('lerr'), () => api.check($('lcode').value)).then(ok => ok && step(2)); };
+$('f2').onsubmit = e => { e.preventDefault(); run($('lerr'), async () => { try { await api.login($('lcode').value, half($('lname').value), $('lpin').value); } finally { $('lpin').value = ''; } await load(); $('login').close(); }); };
 $('demoNote').hidden = !DEMO; tab('home'); drawBanner(); drawDay();
 if (api.tok()) run($('netMsg'), load); else openLogin();
 }
