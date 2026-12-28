@@ -47,7 +47,7 @@ async function flush() {
   sending = (async () => {
     try {
       for (const d of Object.keys(dirty)) { const l = dirty[d]; await api.saveLog(d, l); if (dirty[d] === l) delete dirty[d]; store.set('unsent', dirty); }
-      if (Object.keys(dirty).length) timer = setTimeout(flush, 100); else { setMsg('記録しました', 'ok'); if (!DEMO && Date.now() - at > 30000) setTimeout(() => load().catch(() => {}), 300); else drawAll(); }
+      if (Object.keys(dirty).length) timer = setTimeout(flush, 100); else { setMsg('記録しました', 'ok'); raceNews(); if (!DEMO && Date.now() - at > 30000) setTimeout(() => load().catch(() => {}), 300); else drawAll(); }
     } catch (e) { if (e.code === 'auth') openLogin(); setMsg(e.code ? e.message : 'まだ保存できていません。電波がもどると、自動で送ります。', 'ng'); if (e.code === 'day') { dirty = {}; store.set('unsent', dirty); } else timer = setTimeout(flush, 8000); }
     finally { sending = null; }
   })(); return sending;
@@ -66,13 +66,16 @@ $('addEp').onclick = () => {
   if (!text) { $('epMsg').textContent = '捧げたい条件を書いてください。'; $('epText').focus(); return; }
   if (!day) { $('epMsg').textContent = `${md(DAYS[0])}から書けます。`; return; }
   return run($('epMsg'), async () => {
-    const h = have(), g = gift(text, '', h), dup = h.has(g.slot + ':' + g.theme), before = levelOf(expOf(myM()));
+    const got = gift(have()), g = got || { slot: 'item', theme: 'star' }, before = levelOf(expOf(myM()));
     await api.addEp({ day, text, slot: g.slot, theme: g.theme, public: $('epPub').checked });
     // ここで本文を消しておくと、この先の通信が失敗しても二重投稿になりません
     $('epText').value = ''; store.set('draft', '');
-    await api.setMe({ ...clean(S.me.look), [g.slot]: g.theme }, S.me.hidden); await load();
-    const lv = levelOf(expOf(myM()));
-    toast((dup ? '届きました！' : `羊が「${T[g.theme][g.slot]}」をもらいました！`) + (lv > before ? `「${LEVELS[lv].name}」に成長！` : ''), partIcon(g.slot, g.theme));
+    if (got) await api.setMe({ ...clean(S.me.look), [g.slot]: g.theme }, S.me.hidden); await load();
+    const lv = levelOf(expOf(myM())), up = lv > before ? `「${LEVELS[lv].name}」に成長！` : '';
+    if (!got) return toast('届きました！着せ替えは全部そろっています。' + up);
+    // くじのように絵がくるくる変わってから、もらったものが出ます
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) for (let n = 0; n < 9; n++) { const r = THEMES[Math.floor(Math.random() * 12)].id; toast('なにが出るかな…', partIcon(SLOTS[n % 3], r)); await new Promise(ok => setTimeout(ok, 70 + n * 14)); }
+    toast(`「${T[g.theme][g.slot]}」が当たりました！${up}`, partIcon(g.slot, g.theme));
   });
 };
 
@@ -82,10 +85,18 @@ const drawTop = () => {};
 function drawMine() {
   const m = myM(), l = lookOf(m); $('mySheep').innerHTML = sheep(l); $('myT').textContent = `${S.me.name}の羊`; $('myS').textContent = `${LEVELS[l.lv].name}${LEVELS[l.lv + 1] ? '。記録と自由枠で育ちます。' : '。いちばん大きく育ちました！'}`;
 }
+// 羊のレースは、B読の合計がCONFIG.raceAt章になると遊べます
+const raceOpen = () => (+myM().b || 0) >= CONFIG.raceAt;
+function drawRace() {
+  const b = +myM().b || 0, n = CONFIG.raceAt, open = raceOpen(), was = $('raceLock').hidden;
+  $('raceLock').hidden = open; $('racePlay').hidden = !open; $('raceN').textContent = `いま ${b}/${n}章。あと${Math.max(0, n - b)}章！`; $('raceBar').style.width = Math.min(100, b / n * 100) + '%';
+  if (open && !was && !$('v-mine').hidden) { setup(); $('go').disabled = false; } if (!open && R?.on) { cancelAnimationFrame(raf); R.on = false; }
+}
+function raceNews() { const k = 'race_' + S.me.id; if (raceOpen() && !store.get(k, 0)) { store.set(k, 1); toast(`B読${CONFIG.raceAt}章達成！「わたしの羊」で、羊のレースが解禁されました！`, '<img src="assets/sheep3.webp" alt="">'); } }
 function drawCloset() {
   const h = have(), now = clean(S.me.look);
   $('slotTabs').innerHTML = SLOTS.map(s => `<button data-s="${s}" aria-pressed="${s === slotTab}">${SLOT_NAME[s]} ${[...h].filter(x => x.startsWith(s + ':')).length}/12</button>`).join('');
-  $('closet').innerHTML = `<button data-t="" aria-pressed="${!now[slotTab]}">なし</button>` + THEMES.map(t => h.has(slotTab + ':' + t.id) ? `<button data-t="${t.id}" aria-pressed="${now[slotTab] === t.id}">${partIcon(slotTab, t.id)}${t[slotTab]}</button>` : `<button disabled><span class="pop" style="font-size:22px">？</span>${t.name}</button>`).join('');
+  $('closet').innerHTML = `<button data-t="" aria-pressed="${!now[slotTab]}">なし</button>` + [...THEMES].sort((a, b) => h.has(slotTab + ':' + b.id) - h.has(slotTab + ':' + a.id)).map(t => h.has(slotTab + ':' + t.id) ? `<button data-t="${t.id}" aria-pressed="${now[slotTab] === t.id}">${partIcon(slotTab, t.id)}${t[slotTab]}</button>` : `<button disabled aria-label="まだもっていません"><span class="pop" style="font-size:26px">？</span></button>`).join('');
 }
 $('slotTabs').onclick = e => { const s = e.target.dataset.s; if (s) { slotTab = s; drawCloset(); } };
 $('closet').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; run(null, async () => { const l = { ...clean(S.me.look), [slotTab]: b.dataset.t }; await api.setMe(l, S.me.hidden); S.me.look = l; const m = S.members.find(x => x.id === S.me.id); if (m) m.look = l; drawAll(); }); };
@@ -179,7 +190,7 @@ function paint() {
     cx.save(); cx.translate(x, y + s.y - run); cx.rotate(s.trip ? .35 : Math.sin(s.x / 26) * .07);
     if (s.boost > 0) { cx.fillStyle = '#ffd23f'; for (let k = 0; k < 3; k++) cx.fillRect(-64 - k * 9, -42 + k * 13, 30, 4); }
     if (s.im.complete && s.im.naturalWidth) cx.drawImage(s.im, -42, -73, 84, 84); cx.restore();
-    cx.font = '800 13px "M PLUS Rounded 1c",sans-serif'; cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = '#fff'; cx.fillStyle = s.me ? '#c5321a' : '#46304f'; const nm = s.me ? 'わたし' : s.name; cx.strokeText(nm, x, y + s.y - 66); cx.fillText(nm, x, y + s.y - 66);
+    cx.font = '800 13px "M PLUS Rounded 1c",sans-serif'; cx.textAlign = 'right'; cx.lineWidth = 4; cx.strokeStyle = '#fff'; cx.fillStyle = s.me ? '#c5321a' : '#46304f'; const nm = s.me ? 'わたし' : s.name; cx.strokeText(nm, x - 36, y - 16); cx.fillText(nm, x - 36, y - 16);
   });
   cx.fillStyle = '#fff'; cx.fillRect(14, 12, w - 28, 10); R.sheep.forEach(s => { cx.fillStyle = s.me ? '#e8492f' : '#8a7893'; cx.beginPath(); cx.arc(14 + (w - 28) * Math.min(1, s.x / GOAL), 17, s.me ? 9 : 6, 0, 7); cx.fill(); });
   const big = !R.on ? 'スタートを押してね' : R.t < 3 ? String(3 - Math.floor(R.t)) : R.t < 3.7 ? 'メェ〜！' : R.sheep[3].done ? 'ゴール！' : '';
@@ -212,7 +223,7 @@ function drawBanner() {
   const e = $('banner'); if (u) e.href = u; else { e.setAttribute('role', 'button'); e.tabIndex = 0; e.onclick = () => $('talent').showModal(); e.onkeydown = v => { if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); e.onclick(); } }; }
   $('taX').onclick = () => $('talent').close();
 }
-function drawAll() { drawMine(); drawCloset(); drawRank(); drawEps(); }
+function drawAll() { drawMine(); drawRace(); drawCloset(); drawRank(); drawEps(); }
 async function load() {
   S = await api.state(); at = Date.now(); if (!DEMO) { const t = S.trial_day || null; if (t !== trialDay) { trialDay = t; day = null; } $('demoNote').hidden = !t; $('demoNote').textContent = 'お試し中です。ここで入れた記録は、1/1の前に消えます'; } S.pub = S.eps.filter(e => e.public).slice(0, 40).length; if (older.length) merge();
   if (Object.keys(dirty).length) { apply(); flush(); }

@@ -56,17 +56,10 @@ function judge(text) {
   return out.sort((a, b) => b.score - a.score);
 }
 
-// もらえるパーツを1つ決める。have = すでに持っている 'slot:theme' の集まり
-function gift(text, chosen, have) {
-  const rank = judge(text);
-  const order = [...new Set([chosen, ...rank.map(r => r.id)].filter(Boolean))];
-  if (!order.length) order.push('star');                       // どの単語にも当たらない → ふしぎ
-  const start = have.size % 3;
-  const slots = [0, 1, 2].map(i => SLOTS[(start + i) % 3]);    // もちもの→かぶりもの→けしき の順にまわす
-  for (const th of order) for (const sl of slots) if (!have.has(sl + ':' + th)) return { slot: sl, theme: th, from: order[0] };
-  const rest = THEMES.flatMap(t => slots.map(sl => ({ slot: sl, theme: t.id }))).filter(g => !have.has(g.slot + ':' + g.theme));
-  if (rest.length) return { ...rest[hash(text) % rest.length], from: order[0] };
-  return { slot: slots[0], theme: order[0], from: order[0] };
+// 自由枠を1つ書くと、まだ持っていないものの中からランダムで1つもらえます。全部そろっていたら null
+function gift(have) {
+  const rest = SLOTS.flatMap(slot => THEMES.map(t => ({ slot, theme: t.id }))).filter(g => !have.has(g.slot + ':' + g.theme));
+  return rest.length ? rest[Math.floor(Math.random() * rest.length)] : null;
 }
 
 const LEVELS = [   // need は「けいけん」の数（計算は下の expOf）
