@@ -33,7 +33,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:7px 6px;border-bottom:2p
 </style></head><body>
 <form class="card" id="gate"><h2>運営ページ</h2><label>運営だけの合言葉<input id="code" type="text" class="mask" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></label><label class="see"><input type="checkbox" id="see"> 入力した文字を見る</label><p id="err" role="alert" style="color:#b32a14;font-weight:800"></p><button class="btn">ひらく</button></form>
 <div id="main" hidden><div class="bar"><div id="kinds"></div><div><button class="soft" id="ten" aria-pressed="false">10位まで</button><button class="soft" id="re">最新にする</button><button class="soft" id="copy">表をコピー</button></div></div><p class="sub" id="msg" role="status" style="text-align:center;color:var(--ink);min-height:1.6em"></p><main id="slide"></main></div>
-<script src="art.js?v=5"></script><script src="api.js?v=5"></script>
+<script src="art.js?v=6"></script><script src="api.js?v=6"></script>
 <script>
 {
   const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), ok = v => Object.hasOwn(T, v ?? '') ? v : '';

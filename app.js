@@ -87,12 +87,16 @@ function drawMine() {
 }
 // 羊のレースは、B読の合計がCONFIG.raceAt章になると遊べます
 const raceOpen = () => (+myM().b || 0) >= CONFIG.raceAt;
+const lockBar = (id, n) => { const b = +myM().b || 0; $(id + 'Lock').hidden = b >= n; $(id + 'Play').hidden = b < n; $(id + 'N').textContent = `いま ${b}/${n}章。あと${Math.max(0, n - b)}章！`; $(id + 'Bar').style.width = Math.min(100, b / n * 100) + '%'; };
 function drawRace() {
-  const b = +myM().b || 0, n = CONFIG.raceAt, open = raceOpen(), was = $('raceLock').hidden;
-  $('raceLock').hidden = open; $('racePlay').hidden = !open; $('raceN').textContent = `いま ${b}/${n}章。あと${Math.max(0, n - b)}章！`; $('raceBar').style.width = Math.min(100, b / n * 100) + '%';
+  const open = raceOpen(), was = $('raceLock').hidden; lockBar('race', CONFIG.raceAt); lockBar('game', CONFIG.gameAt);
   if (open && !was && !$('v-mine').hidden) { setup(); $('go').disabled = false; } if (!open && R?.on) { cancelAnimationFrame(raf); R.on = false; }
 }
-function raceNews() { const k = 'race_' + S.me.id; if (raceOpen() && !store.get(k, 0)) { store.set(k, 1); toast(`B読${CONFIG.raceAt}章達成！「わたしの羊」で、羊のレースが解禁されました！`, '<img src="assets/sheep3.webp" alt="">'); } }
+// 解禁のお知らせは、それぞれ1回だけ
+function raceNews() {
+  const b = +myM().b || 0, L = [['race_', CONFIG.raceAt, '羊のレース'], ['game_', CONFIG.gameAt, '便法ゲーム']].filter(([k, n]) => b >= n && !store.get(k + S.me.id, 0)); if (!L.length) return;
+  L.forEach(([k]) => store.set(k + S.me.id, 1)); toast(`B読${L.at(-1)[1]}章達成！「わたしの羊」で、${L.map(x => x[2]).join('と')}が解禁されました！`, '<img src="assets/sheep3.webp" alt="">');
+}
 function drawCloset() {
   const h = have(), now = clean(S.me.look);
   $('slotTabs').innerHTML = SLOTS.map(s => `<button data-s="${s}" aria-pressed="${s === slotTab}">${SLOT_NAME[s]} ${[...h].filter(x => x.startsWith(s + ':')).length}/12</button>`).join('');
@@ -238,6 +242,6 @@ $('see').onchange = e => $('lpin').type = e.target.checked ? 'text' : 'password'
 $('login').oncancel = e => e.preventDefault();
 $('f1').onsubmit = e => { e.preventDefault(); run($('lerr'), () => api.check($('lcode').value)).then(ok => ok && step(2)); };
 $('f2').onsubmit = e => { e.preventDefault(); run($('lerr'), async () => { try { await api.login($('lcode').value, half($('lname').value), $('lpin').value); } finally { $('lpin').value = ''; } await load(); $('login').close(); }); };
-$('demoNote').hidden = !DEMO; tab('home'); drawBanner(); drawDay();
+$('gameGo').href = CONFIG.gameUrl; $('demoNote').hidden = !DEMO; tab('home'); drawBanner(); drawDay();
 if (api.tok()) run($('netMsg'), load); else openLogin();
 }

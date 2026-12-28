@@ -5,6 +5,8 @@ const CONFIG = {
   units: { b: ['B読', '章'], p: ['賛美', '曲'], d: ['明け方', '回'] },
   talentUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdCwNNRnHBNsj7uuQmYqwX48vS8iIP1po0nYqHxNKkAuYLX4g/viewform',   // かくし芸大会の応募フォームURL（空なら「準備中」）
   raceAt: 10,             // B読の合計がこの章数になると、羊のレースが遊べます
+  gameAt: 20,             // B読の合計がこの章数になると、便法ゲームが遊べます
+  gameUrl: 'https://dosgozi-beep.github.io/benpo/',
   sbUrl: 'https://wjdijotgwapifglefysv.supabase.co',
   sbKey: 'sb_publishable_qmRCXZsavKmxkcCxCpcZmw_nFJSRemp'   // 公開してよい鍵。表は直接読めず、決めた関数だけが使えます
 };
