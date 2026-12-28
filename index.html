@@ -77,14 +77,14 @@ textarea{width:100%;height:84px;border:3px solid var(--ink);border-radius:16px;p
 .eps{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}.ep{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:start}.ep .ic{background:#eaf7ff;border-radius:16px;width:64px;height:64px;display:grid;place-items:center;overflow:hidden}.ep .ic svg,.ep .ic img{width:54px;height:54px;object-fit:contain}.ep p{overflow-wrap:anywhere}.ep .del{min-height:32px;text-decoration:underline;font-size:13px;padding:0}
 .closet{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}.closet button{background:#eaf7ff;border:3px solid transparent;border-radius:16px;padding:5px;font-size:13px;line-height:1.2;height:92px;display:grid;place-items:center;align-content:center}.closet svg,.closet img{height:52px;border-radius:8px}.closet [aria-pressed=true]{border-color:var(--coral);background:#fff}.closet button:disabled{background:#f3ece1;color:var(--sub)}
 #mySheep svg{width:100%;max-width:340px;border-radius:20px;margin:auto}
-#cv{width:100%;height:340px;display:block;border-radius:20px;border:4px solid var(--ink);touch-action:manipulation;cursor:pointer}
+#cv{width:100%;height:384px;display:block;border-radius:20px;border:4px solid var(--ink);touch-action:manipulation;cursor:pointer}
 </style>
 <section class="wrap two" id="v-mine" hidden>
   <div class="card" style="text-align:center"><div id="mySheep"></div><h2 id="myT" style="margin-top:10px"></h2><p class="sub" id="myS"></p></div>
   <div class="card"><h2>きせかえ</h2><p class="sub" style="margin:4px 0 10px">自由枠を1つ書くと、どれか1つがランダムで当たります。当たったものは、好きに選べます。</p><div class="chips" id="slotTabs" style="margin-bottom:10px"></div><div class="closet" id="closet"></div></div>
-  <div class="card" style="display:grid;gap:10px"><h2>羊のレース</h2>
+  <div class="card" style="display:grid;gap:10px"><h2>ダビデと羊のレース</h2>
     <div id="raceLock"><p class="pop" style="font-size:22px;margin-bottom:8px">B読10章で解禁！</p><div class="meter"><i id="raceBar"></i></div><p id="raceN" style="font-weight:800;margin-top:8px"></p></div>
-    <div id="racePlay" style="display:grid;gap:10px" hidden><canvas id="cv" tabindex="0" aria-label="羊のレース。タップかスペースキーでジャンプ"></canvas><div class="row"><button class="btn" id="go">スタート</button><span id="raceMsg" role="status"></span></div><p class="sub">タップでさくをジャンプ。記録やランキングには関係しません。</p></div></div>
+    <div id="racePlay" style="display:grid;gap:10px" hidden><canvas id="cv" tabindex="0" aria-label="羊のレース。タップかスペースキーでジャンプ"></canvas><div class="row"><button class="btn" id="go">スタート</button><button class="soft" id="mute">音 あり</button><span id="raceMsg" role="status"></span></div><p class="sub"><b>タップでジャンプ。</b>さくを跳びこえ、宙にうかぶ石を集めよう。ライオンやくまが出ると、ダビデが石を投げて守ってくれます。たてごとを取ると、はやく走れます。</p><p class="sub">羊飼いのダビデは、羊を守るためにライオンやくまと戦いました（サムエル記上17章）。記録やランキングには関係しません。</p></div></div>
   <div class="card" id="game" style="display:grid;gap:10px"><h2>便法ゲーム</h2>
     <div id="gameLock"><p class="pop" style="font-size:22px;margin-bottom:8px">B読20章で解禁！</p><div class="meter"><i id="gameBar"></i></div><p id="gameN" style="font-weight:800;margin-top:8px"></p></div>
     <div id="gamePlay" hidden><div class="gm"><b class="pop">便法</b><p>いつもの線では、犬は動かない。<br>普通の線を越えて、犬を描こう。</p><a class="btn" id="gameGo" target="_blank" rel="noopener">あそぶ</a></div><p class="sub" style="margin-top:8px">音が出ます。別の画面で開きます。</p></div></div>
@@ -106,8 +106,8 @@ dialog{border:4px solid var(--ink);border-radius:26px;background:var(--card);col
   <form id="f2" hidden><label for="lname">名前 <span class="sub">ニックネームでもOK</span></label><input id="lname" maxlength="12" autocomplete="nickname" required><label for="lpin">暗証番号 <span class="sub">数字4けた</span></label><input id="lpin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" title="数字4けたで入れてください" required><label class="see"><input type="checkbox" id="see"> 暗証番号を見る</label><p class="sub">このスマホでは、次から入力はいりません。別のスマホで使うときは、同じ名前と番号を入れてください。</p><p class="sub">名前は運営だけに見えます。発表で使うので、運営がだれかわかる名前にしてください。1/15の発表が終わったら、記録はすべて消します。</p><button class="btn">はじめる</button></form>
   <p id="lerr" role="alert" style="color:#b32a14;font-weight:800;min-height:1.6em;margin-top:8px"></p></dialog>
 
-<script src="art.js?v=6"></script>
-<script src="api.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="art.js?v=7"></script>
+<script src="api.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
