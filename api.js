@@ -20,7 +20,7 @@ const store = { get(k, v) { try { return JSON.parse(localStorage.getItem('eiko27
 let trialDay = null;   // お試し中だけ、サーバーが決めた日で動きます
 const today = () => trialDay ? trialDay : DEMO ? DAYS[5] : new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
 
-const ERR = { code: '合言葉がちがいます。', pin: 'この名前は登録ずみで、暗証番号がちがいます。はじめての人は、別の名前にしてください。', lock: '何回もまちがえたため、10分ほどお休み中です。', name: '名前は1〜12文字にしてください。', auth: 'もう一度ログインしてください。', day: 'この日はまだ入力できません。', full: '1日に書ける自由枠は5つまでです。', text: '自由枠は1〜300文字で書いてください。' };
+const ERR = { code: '合言葉がちがいます。', pin: 'この名前は登録ずみで、暗証番号がちがいます。はじめての人は、別の名前にしてください。番号を忘れた人は、運営に声をかけてください。', lock: '何回もまちがえたため、10分ほどお休み中です。', name: '名前は1〜12文字にしてください。', auth: 'もう一度ログインしてください。', day: 'この日はまだ入力できません。', full: '1日に書ける自由枠は5つまでです。', text: '自由枠は1〜300文字で書いてください。' };
 
 async function rpc(fn, args, keepalive = false) {
   let r;
