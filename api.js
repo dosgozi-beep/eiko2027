@@ -7,6 +7,8 @@ const CONFIG = {
   raceAt: 10,             // B読の合計がこの章数になると、羊のレースが遊べます
   gameAt: 20,             // B読の合計がこの章数になると、便法ゲームが遊べます
   gameUrl: 'https://dosgozi-beep.github.io/benpo/',
+  labAt: 30,              // B読の合計がこの章数になると、羊研究所が開きます
+  labUrl: 'https://claude.ai/artifact/BKY17ASfoD7dnZ3EgtLpVS',
   sbUrl: 'https://wjdijotgwapifglefysv.supabase.co',
   sbKey: 'sb_publishable_qmRCXZsavKmxkcCxCpcZmw_nFJSRemp'   // 公開してよい鍵。表は直接読めず、決めた関数だけが使えます
 };

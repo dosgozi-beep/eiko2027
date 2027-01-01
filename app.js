@@ -89,12 +89,12 @@ function drawMine() {
 const raceOpen = () => (+myM().b || 0) >= CONFIG.raceAt;
 const lockBar = (id, n) => { const b = +myM().b || 0; $(id + 'Lock').hidden = b >= n; $(id + 'Play').hidden = b < n; $(id + 'N').textContent = `いま ${b}/${n}章。あと${Math.max(0, n - b)}章！`; $(id + 'Bar').style.width = Math.min(100, b / n * 100) + '%'; };
 function drawRace() {
-  const open = raceOpen(), was = $('raceLock').hidden; lockBar('race', CONFIG.raceAt); lockBar('game', CONFIG.gameAt);
+  const open = raceOpen(), was = $('raceLock').hidden; lockBar('race', CONFIG.raceAt); lockBar('game', CONFIG.gameAt); lockBar('lab', CONFIG.labAt);
   if (open && !was && !$('v-mine').hidden) RACE.open(); if (!open) RACE.stop();
 }
 // 解禁のお知らせは、それぞれ1回だけ
 function raceNews() {
-  const b = +myM().b || 0, L = [['race_', CONFIG.raceAt, '羊のレース'], ['game_', CONFIG.gameAt, '便法ゲーム']].filter(([k, n]) => b >= n && !store.get(k + S.me.id, 0)); if (!L.length) return;
+  const b = +myM().b || 0, L = [['race_', CONFIG.raceAt, '羊のレース'], ['game_', CONFIG.gameAt, '便法ゲーム'], ['lab_', CONFIG.labAt, '羊研究所']].filter(([k, n]) => b >= n && !store.get(k + S.me.id, 0)); if (!L.length) return;
   L.forEach(([k]) => store.set(k + S.me.id, 1)); toast(`B読${L.at(-1)[1]}章達成！「わたしの羊」で、${L.map(x => x[2]).join('と')}が解禁されました！`, '<img src="assets/sheep3.webp" alt="">');
 }
 function drawCloset() {
@@ -171,6 +171,6 @@ $('see').onchange = e => $('lpin').type = e.target.checked ? 'text' : 'password'
 $('login').oncancel = e => e.preventDefault();
 $('f1').onsubmit = e => { e.preventDefault(); run($('lerr'), () => api.check($('lcode').value)).then(ok => ok && step(2)); };
 $('f2').onsubmit = e => { e.preventDefault(); run($('lerr'), async () => { try { await api.login($('lcode').value, half($('lname').value), $('lpin').value); } finally { $('lpin').value = ''; } await load(); $('login').close(); }); };
-$('gameGo').href = CONFIG.gameUrl; $('demoNote').hidden = !DEMO; tab('home'); drawBanner(); drawDay();
+$('gameGo').href = CONFIG.gameUrl; $('labGo').href = CONFIG.labUrl; $('demoNote').hidden = !DEMO; tab('home'); drawBanner(); drawDay();
 if (api.tok()) run($('netMsg'), load); else openLogin();
 }

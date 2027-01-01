@@ -39,9 +39,10 @@ th{white-space:nowrap;font-size:14px}td:first-child{min-width:5.5em}td .soft{pad
 <section id="games" hidden>
   <div class="card" style="display:grid;gap:10px"><h2>ダビデと羊のレース</h2><p class="sub">みんなのサイトでは、B読10章で解禁されます。</p><canvas id="cv" tabindex="0" aria-label="羊のレース。タップかスペースキーでジャンプ"></canvas><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="go">スタート</button><button class="soft" id="mute">音 あり</button><span id="raceMsg" role="status"></span></div></div>
   <div class="card" style="display:grid;gap:10px"><h2>便法ゲーム</h2><p class="sub">みんなのサイトでは、B読20章で解禁されます。</p><div class="gm"><b class="pop">便法</b><p>いつもの線では、犬は動かない。<br>普通の線を越えて、犬を描こう。</p><a class="btn" id="gameGo" target="_blank" rel="noopener">あそぶ</a></div><p class="sub">音が出ます。別の画面で開きます。</p></div>
+  <div class="card" style="display:grid;gap:10px"><h2>羊研究所</h2><p class="sub">みんなのサイトでは、B読30章で解禁されます。</p><div><img src="assets/lab.webp" width="960" height="540" loading="lazy" alt="羊毛フェルトの羊の群れ。羊の群れは、どう動くのか" style="display:block;width:100%;height:auto;border-radius:20px;border:3px solid var(--ink)"><p class="sub" style="margin:10px 0">羊は、なぜ群れるのか。約4分の動画と、動く羊でのぞいてみよう。動画は音が出ます。別の画面で開きます。</p><a class="btn" id="labGo" target="_blank" rel="noopener" style="text-decoration:none;display:inline-grid;place-items:center;min-width:130px">ひらく</a></div></div>
 </section></div>
 <dialog id="pinD" aria-labelledby="pinT"><h2 id="pinT" style="font-size:22px"></h2><p id="pinB" style="margin-top:10px"></p><p id="newPin" class="pop" hidden></p><p id="pinE" role="alert" style="color:#b32a14;font-weight:800"></p><div class="row"><button class="btn" id="pinGo">新しい番号を出す</button><button class="soft" id="pinX">やめる</button></div></dialog>
-<script src="art.js?v=9"></script><script src="api.js?v=9"></script><script src="race.js?v=9"></script>
+<script src="art.js?v=11"></script><script src="api.js?v=11"></script><script src="race.js?v=11"></script>
 <script>
 {
   const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), ok = v => Object.hasOwn(T, v ?? '') ? v : '';
@@ -64,7 +65,7 @@ th{white-space:nowrap;font-size:14px}td:first-child{min-width:5.5em}td .soft{pad
   $('slide').onclick = e => { const b = e.target.closest('[data-pin]'); if (!b) return; who = b.dataset.pin; $('pinT').textContent = `${who}さんの暗証番号`; $('pinB').textContent = '新しい4けたの番号を出します。前の番号は使えなくなります。記録はそのまま残ります。'; $('pinE').textContent = ''; $('newPin').hidden = true; $('pinGo').hidden = false; $('pinX').textContent = 'やめる'; $('pinD').showModal(); };
   $('pinGo').onclick = async () => { $('pinGo').disabled = true; $('pinE').textContent = ''; try { const j = await rpc('kikan_admin_pin', { p_code: code, p_name: who }); $('newPin').textContent = j.pin; $('newPin').hidden = false; $('pinB').textContent = '新しい番号です。本人だけに伝えてください。閉じると、もう表示できません。'; $('pinGo').hidden = true; $('pinX').textContent = 'とじる'; } catch (x) { $('pinE').textContent = x.message; } $('pinGo').disabled = false; };
   $('pinX').onclick = () => $('pinD').close(); $('pinD').onclose = () => $('newPin').textContent = '';
-  const RACE = makeRace(() => ({ hat: 'thank', item: '', bg: '', lv: 2 })); $('gameGo').href = CONFIG.gameUrl;
+  const RACE = makeRace(() => ({ hat: 'thank', item: '', bg: '', lv: 2 })); $('gameGo').href = CONFIG.gameUrl; $('labGo').href = CONFIG.labUrl;
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText(rows().map(r => r.map(x => String(x).replace(/[\t\n]/g, ' ')).join('\t')).join('\n')); $('msg').textContent = 'コピーしました。パワーポイントやスプレッドシートに貼れます。'; } catch { $('msg').textContent = 'コピーできませんでした。'; } };
 }
 </script></body></html>
